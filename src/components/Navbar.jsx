@@ -1,82 +1,94 @@
-import React, { useState,useEffect } from 'react';
-import { FaBars, FaTimes } from 'react-icons/fa';
-import logo from "../assets/logo.png"
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      // Adjust the threshold if needed
-      setScrolled(scrollY > 100); 
-    };
+import { useEffect, useState } from "react";
+import { NavLink, Link, useLocation } from "react-router-dom";
+import { FiMenu, FiX } from "react-icons/fi";
+import logo from "../assets/logo.png";
+import { navLinks } from "../data/content";
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+const itemClass = ({ isActive }) =>
+  `text-sm font-medium transition-colors duration-150 ${
+    isActive ? "text-primary font-semibold" : "text-text/80 hover:text-primary"
+  }`;
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const navLinks = [
-    { href: '#home', text: 'Home' },
-    { href: '#about', text: 'About' },
-    { href: '#services', text: 'Services' },
-    { href: '#team', text: 'Team' },
-    {href:'#projects',text:'Projects'},
-    { href: '#contact', text: 'Contact' },
-  ];
-
   return (
-    <header
-    className={`fixed w-full top-0 z-50 transition-all duration-50 ${
-      scrolled
-        ? 'bg-primary/90 backdrop-blur-xl shadow-lg text-white'
-        : 'bg-transparent text-background'
-    }`}
-  >
-  
-      <div className="container mx-auto flex justify-between items-center p-3 md:p-4">
-          <img
-      src={logo}
-      width={50}
-      height={50}
-      alt="logo"
-      className="object-contain rounded-full"
-    />
-       
-        <nav className="hidden md:flex space-x-6 ">
-          {navLinks.map(link => (
-            <a
-            key={link.href}
-            href={link.href}
-            className={`relative text-lg ${
-              scrolled ? 'text-background font-bold' : 'text-background font-bold'
-            } hover:text-secondary transition-colors duration-300
-              after:content-[''] after:absolute after:left-0 after:bottom-[-5px]
-              after:h-[2px] after:w-0 after:bg-secondary after:transition-all after:duration-300 hover:after:w-full`}
-          >
-            {link.text}.
-          </a>
-          
+    <header className="sticky top-0 z-50 border-b border-sage/30 bg-paper/95 backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-12">
+        <Link to="/" className="flex items-center gap-3" aria-label="Abhika Tech Solutions, home">
+          <img src={logo} alt="" width="44" height="44" className="h-11 w-11 rounded-full object-cover" />
+          <span className="flex flex-col leading-none">
+            <span className="font-header text-2xl font-semibold tracking-tight text-text">Abhika</span>
+            <span className="mt-1 text-[10px] font-semibold tracking-[0.2em] text-primary uppercase">
+              Tech Solutions
+            </span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
+          {navLinks.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.end} className={itemClass}>
+              {link.label}
+            </NavLink>
           ))}
         </nav>
-        <div className="md:hidden">
-          <button onClick={toggleMenu} className="text-2xl focus:outline-none transition-transform duration-300 ${isOpen ? 'rotate-90' : ''}">
-            {isOpen ? <FaTimes /> : <FaBars />}
+
+        <div className="flex items-center gap-3">
+          <Link to="/contact" className="btn btn-line hidden sm:inline-flex">
+            Get a Free Consultation
+          </Link>
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center text-text lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+            {open ? <FiX size={22} /> : <FiMenu size={22} />}
           </button>
         </div>
       </div>
-      {/* Mobile Menu */}
-      <div className={`md:hidden absolute top-full left-0 right-0 transition-all duration-300 ease-in-out overflow-y-auto ${isOpen ? 'max-h-[calc(100vh-4rem)] opacity-100' : 'max-h-0 opacity-0'} bg-primary/95 backdrop-blur-md shadow-lg`}>
-        <nav className="flex flex-col items-center space-y-2 p-6">
-          {navLinks.map(link => (
-            <a key={link.href} href={link.href} onClick={toggleMenu} className="text-lg w-full text-center py-3 px-4 rounded-md hover:bg-secondary hover:text-primary transition-all duration-200">{link.text}</a>
-          ))}
+
+      {open && (
+        <nav id="mobile-nav" className="menu-pop border-t border-sage/30 bg-paper lg:hidden" aria-label="Mobile">
+          <div className="flex flex-col px-5 py-4">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.end}
+                className="border-b border-sage/20 py-4 text-lg font-header text-text"
+              >
+                {link.label}
+              </NavLink>
+            ))}
+            <Link to="/contact" className="btn btn-primary mt-5">
+              Get a Free Consultation
+            </Link>
+          </div>
         </nav>
-      </div>
+      )}
     </header>
   );
-};
-
-export default Navbar;
+}
