@@ -44,28 +44,30 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div>
+      <div data-field>
         <label htmlFor="name" className="mb-2 block text-sm font-semibold text-primary">
           Name
         </label>
         <input id="name" className="field" name="name" value={formData.name} onChange={handleChange} required autoComplete="name" />
       </div>
-      <div>
+      <div data-field>
         <label htmlFor="email" className="mb-2 block text-sm font-semibold text-primary">
           Email
         </label>
         <input id="email" className="field" type="email" name="email" value={formData.email} onChange={handleChange} required autoComplete="email" />
       </div>
-      <div>
+      <div data-field>
         <label htmlFor="message" className="mb-2 block text-sm font-semibold text-primary">
           Message
         </label>
         <textarea id="message" className="field min-h-36" name="message" value={formData.message} onChange={handleChange} required rows="5" />
       </div>
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting} aria-live="polite">
-        {buttonText}
-      </button>
+      <div data-field>
+        <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting} aria-live="polite">
+          {buttonText}
+        </button>
+      </div>
     </form>
   );
 }
