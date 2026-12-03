@@ -1,5 +1,5 @@
 import { bindTilt } from "./interact";
-import { EASE, gsap, MOBILE, MOTION, DESKTOP, FINE, pinVars, SCRUB, settle } from "./gsap";
+import { EASE, gsap, MOBILE, MOTION, DESKTOP, FINE, headerStart, pinVars, settle } from "./gsap";
 import { afterIntro } from "./introState";
 import { playHeading, scrollHeading, scrubWords } from "./text";
 import { fromReveal } from "./reveal";
@@ -17,7 +17,7 @@ function heroEntrance(root) {
   const split = playHeading(title, { hold: true });
   let timeline;
 
-  if (visual) gsap.set(visual, { opacity: 0, y: 28 });
+  if (visual) gsap.set(visual, { autoAlpha: 0 });
   if (orbit) gsap.set(orbit, { opacity: 0, scale: 0.94, transformOrigin: "50% 50%" });
   if (kicker) gsap.set(kicker, { opacity: 0, y: 10 });
   if (copy) gsap.set(copy, { opacity: 0, y: 18 });
@@ -29,7 +29,7 @@ function heroEntrance(root) {
   const cancel = afterIntro(() => {
     split?.play();
     timeline = gsap.timeline({ defaults: { ease: EASE.enter, overwrite: "auto" } });
-    if (visual) timeline.to(visual, { opacity: 1, y: 0, duration: 1.05, ease: EASE.glide }, 0);
+    if (visual) timeline.to(visual, { autoAlpha: 1, duration: 1.05, ease: EASE.glide }, 0);
     if (orbit) timeline.to(orbit, { opacity: 1, scale: 1, duration: 1.15, ease: EASE.glide }, 0.08);
     if (kicker) timeline.to(kicker, { opacity: 1, y: 0, duration: 0.6, ease: EASE.soft }, 0.04);
     if (copy) timeline.to(copy, { opacity: 1, y: 0, duration: 0.75 }, 0.22);
@@ -38,7 +38,7 @@ function heroEntrance(root) {
     if (caption) timeline.to(caption, { opacity: 1, y: 0, duration: 0.5, ease: EASE.soft }, 0.5);
     if (hint) timeline.to(hint, { opacity: 1, y: 0, duration: 0.45, ease: EASE.soft }, 0.58);
     timeline.eventCallback("onComplete", () => {
-      settle(visual);
+      settle(visual, "opacity,visibility");
       settle(kicker);
       settle(copy, "transform,opacity");
       settle(ctas);
@@ -55,20 +55,47 @@ function heroEntrance(root) {
   };
 }
 
-function heroDepth(root, orbitAmount, copyAmount, titleAmount) {
-  const hero = root.querySelector("[data-hero]");
-  const orbit = root.querySelector("[data-hero-orbit]");
-  const visualCopy = root.querySelector("[data-hero-visual-copy]");
-  const title = root.querySelector("[data-hero-title]");
-  if (!hero) return;
+function heroScene(root) {
+  const stage = root.querySelector("[data-hero-stage]");
+  const visual = root.querySelector("[data-hero-visual]");
+  const lead = root.querySelector("[data-hero-lead]");
+  const wash = root.querySelector("[data-hero-wash]");
+  if (!stage) return undefined;
 
   const timeline = gsap.timeline({
     defaults: { ease: EASE.none },
-    scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: SCRUB.parallax },
+    scrollTrigger: pinVars(stage, { start: headerStart, end: "+=72%" }),
   });
-  if (orbit && orbitAmount) timeline.to(orbit, { yPercent: orbitAmount, duration: 1 }, 0);
-  if (visualCopy && copyAmount) timeline.to(visualCopy, { yPercent: copyAmount, duration: 1 }, 0);
-  if (title && titleAmount) timeline.to(title, { yPercent: titleAmount, duration: 1 }, 0);
+
+  if (visual) {
+    timeline.fromTo(
+      visual,
+      { scale: 1 },
+      { scale: 1.9, transformOrigin: "75% 50%", duration: 1, immediateRender: false },
+      0
+    );
+  }
+  if (lead) {
+    timeline.fromTo(lead, { y: 0 }, { y: -64, duration: 0.5, immediateRender: false }, 0.42);
+    timeline.to(lead, { autoAlpha: 0, duration: 0.36, immediateRender: false }, 0.58);
+  }
+  if (wash) timeline.fromTo(wash, { opacity: 0 }, { opacity: 1, duration: 0.34, immediateRender: false }, 0.66);
+
+  return () => {
+    gsap.set([visual, lead, wash].filter(Boolean), { clearProps: "transform,opacity,visibility" });
+  };
+}
+
+function heroParallax(root) {
+  const hero = root.querySelector("[data-hero]");
+  const media = root.querySelector("[data-hero-media]");
+  if (!hero || !media) return;
+  gsap.fromTo(media, { yPercent: 0 }, {
+    yPercent: 8,
+    ease: EASE.none,
+    immediateRender: false,
+    scrollTrigger: { trigger: hero, start: "top bottom", end: "bottom top", scrub: true },
+  });
 }
 
 function heroPointer(root) {
@@ -83,7 +110,6 @@ function heroPointer(root) {
   let rect = visual.getBoundingClientRect();
 
   const onMove = (event) => {
-    rect = visual.getBoundingClientRect();
     xTo(event.clientX - rect.left);
     yTo(event.clientY - rect.top);
     if (!shown) {
@@ -95,10 +121,15 @@ function heroPointer(root) {
     shown = false;
     gsap.to(glow, { opacity: 0, duration: 0.4, ease: EASE.soft, overwrite: "auto" });
   };
+  const onEnter = () => {
+    rect = visual.getBoundingClientRect();
+  };
   visual.addEventListener("pointermove", onMove);
+  visual.addEventListener("pointerenter", onEnter);
   visual.addEventListener("pointerleave", onLeave);
   return () => {
     visual.removeEventListener("pointermove", onMove);
+    visual.removeEventListener("pointerenter", onEnter);
     visual.removeEventListener("pointerleave", onLeave);
   };
 }
@@ -107,24 +138,32 @@ function servicesMotion(root) {
   const section = root.querySelector("[data-services]");
   const head = root.querySelector("[data-services-head]");
   const bar = root.querySelector("[data-services-bar]");
-  const rows = root.querySelectorAll("[data-service-row]");
+  const indexes = gsap.utils.toArray(root.querySelectorAll("[data-service-index]"));
+  const titles = gsap.utils.toArray(root.querySelectorAll("[data-service-title]"));
   const heading = scrollHeading(root.querySelector("[data-services-title]"), head || section);
 
-  rows.forEach((row, index) => {
-    fromReveal(row, {
-      variant: index % 2 ? "right" : "left",
-      trigger: row,
-      delay: 0,
+  if (section && (indexes.length || titles.length || bar)) {
+    const timeline = gsap.timeline({
+      defaults: { ease: EASE.none },
+      scrollTrigger: {
+        trigger: section,
+        start: "top 84%",
+        end: "top 46%",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
     });
-  });
-
-  if (bar && section) {
-    gsap.fromTo(bar, { scaleY: 0 }, {
-      scaleY: 1,
-      ease: EASE.none,
-      transformOrigin: "top center",
-      scrollTrigger: { trigger: section, start: "top 72%", end: "bottom 60%", scrub: SCRUB.parallax },
-    });
+    if (bar) timeline.fromTo(bar, { scaleY: 0 }, { scaleY: 1, transformOrigin: "top center", duration: 0.7 }, 0);
+    const summaries = gsap.utils.toArray(root.querySelectorAll("[data-service-summary]"));
+    if (indexes.length) {
+      timeline.fromTo(indexes, { yPercent: 110 }, { yPercent: 0, stagger: 0.1, duration: 0.28 }, 0);
+    }
+    if (titles.length) {
+      timeline.fromTo(titles, { yPercent: 110 }, { yPercent: 0, stagger: 0.1, duration: 0.28 }, 0.04);
+    }
+    if (summaries.length) {
+      timeline.fromTo(summaries, { yPercent: 110 }, { yPercent: 0, stagger: 0.1, duration: 0.28 }, 0.06);
+    }
   }
 
   return () => heading?.revert();
@@ -135,39 +174,24 @@ function studioPin(root) {
   const stage = root.querySelector("[data-studio-stage]");
   const chapters = gsap.utils.toArray(root.querySelectorAll("[data-chapter]"));
   const frame = root.querySelector("[data-studio-frame]");
-  const num = root.querySelector("[data-studio-num]");
+  const nums = gsap.utils.toArray(root.querySelectorAll("[data-studio-num]"));
+  const layers = gsap.utils.toArray(root.querySelectorAll("[data-studio-layer]"));
   const ticks = gsap.utils.toArray(root.querySelectorAll("[data-studio-tick]"));
   if (!pin || !stage || chapters.length < 2) return undefined;
 
   gsap.set(stage, { display: "grid" });
   gsap.set(chapters, { gridArea: "1 / 1" });
-  gsap.set(chapters.slice(1), { opacity: 0 });
-
-  let last = -1;
-  const mark = (progress) => {
-    const index = Math.min(chapters.length - 1, Math.round(progress * (chapters.length - 1)));
-    if (index === last) return;
-    last = index;
-    if (num) num.textContent = String(index + 1).padStart(2, "0");
-    ticks.forEach((tick, tickIndex) => {
-      gsap.to(tick, {
-        scaleX: tickIndex <= index ? 1 : 0.35,
-        backgroundColor: tickIndex <= index ? "#007c91" : "#97ae8e",
-        transformOrigin: "left center",
-        duration: 0.35,
-        ease: EASE.soft,
-        overwrite: "auto",
-      });
-    });
-  };
-  mark(0);
+  gsap.set(chapters.slice(1), { autoAlpha: 0 });
+  gsap.set(nums.slice(1), { autoAlpha: 0 });
+  gsap.set(layers.slice(1), { autoAlpha: 0 });
+  gsap.set(ticks, { scaleX: 0.35, transformOrigin: "left center" });
+  if (ticks[0]) gsap.set(ticks[0], { scaleX: 1 });
 
   const tl = gsap.timeline({
     defaults: { ease: EASE.none },
     scrollTrigger: pinVars(pin, {
-      start: "top 5.25rem",
-      end: "+=150%",
-      onUpdate: (self) => mark(self.progress),
+      start: headerStart,
+      end: () => `+=${Math.round(window.innerHeight * 1.35)}`,
     }),
   });
 
@@ -175,19 +199,48 @@ function studioPin(root) {
   if (frame) {
     const drawing = frame.querySelector("svg");
     if (drawing) {
-      tl.fromTo(drawing, { rotate: -6, scale: 1.04 }, { rotate: 4, scale: 1, transformOrigin: "50% 50%", duration: span }, 0);
+      tl.fromTo(
+        drawing,
+        { rotate: -8, scale: 1.08 },
+        { rotate: 7, scale: 1, transformOrigin: "50% 42%", duration: span, immediateRender: false },
+        0
+      );
     }
   }
 
   chapters.forEach((chapter, index) => {
     if (!index) return;
-    tl.to(chapters[index - 1], { opacity: 0, duration: 1 }, index - 1);
-    tl.fromTo(chapter, { opacity: 0 }, { opacity: 1, duration: 1 }, index - 1);
+    const position = index - 1;
+    tl.to(chapters[index - 1], { autoAlpha: 0, yPercent: -14, duration: 0.55 }, position);
+    tl.fromTo(
+      chapter,
+      { autoAlpha: 0, yPercent: 18 },
+      { autoAlpha: 1, yPercent: 0, duration: 0.55, immediateRender: false },
+      position
+    );
+    if (nums[index - 1] && nums[index]) {
+      tl.to(nums[index - 1], { autoAlpha: 0, yPercent: -28, duration: 0.45 }, position);
+      tl.fromTo(
+        nums[index],
+        { autoAlpha: 0, yPercent: 30 },
+        { autoAlpha: 1, yPercent: 0, duration: 0.45, immediateRender: false },
+        position
+      );
+    }
+    if (layers[index - 1] && layers[index]) {
+      tl.to(layers[index - 1], { autoAlpha: 0, scale: 1.06, duration: 0.55 }, position);
+      tl.fromTo(
+        layers[index],
+        { autoAlpha: 0, scale: 1.12 },
+        { autoAlpha: 1, scale: 1, duration: 0.55, immediateRender: false },
+        position
+      );
+    }
+    if (ticks[index]) tl.to(ticks[index], { scaleX: 1, duration: 0.28 }, position);
   });
 
   return () => {
-    gsap.set([stage, chapters, pin, frame], { clearProps: "all" });
-    ticks.forEach((tick) => gsap.set(tick, { clearProps: "transform,backgroundColor" }));
+    gsap.set([stage, chapters, pin, frame, ...nums, ...layers, ...ticks], { clearProps: "all" });
   };
 }
 
@@ -220,14 +273,32 @@ function workMotion(root, mm) {
     const setProgress = progress ? gsap.quickSetter(progress, "scaleX") : null;
     if (progress) gsap.set(progress, { transformOrigin: "left center", scaleX: 0 });
 
-    gsap.to(track, {
+    const tween = gsap.to(track, {
       x: () => -distance(),
       ease: EASE.none,
       scrollTrigger: pinVars(section, {
-        start: "top 5rem",
+        start: headerStart,
         end: () => `+=${Math.max(distance(), window.innerHeight * 0.85)}`,
         onUpdate: (self) => setProgress?.(self.progress),
       }),
+    });
+
+    cards.forEach((card) => {
+      const shift = card.querySelector("[data-work-shift]");
+      if (!shift) return;
+      gsap.fromTo(shift, { scale: 1.12 }, {
+        scale: 1,
+        transformOrigin: "50% 40%",
+        ease: EASE.none,
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: card,
+          containerAnimation: tween,
+          start: "left 100%",
+          end: "left 35%",
+          scrub: true,
+        },
+      });
     });
 
     return () => {
@@ -238,7 +309,13 @@ function workMotion(root, mm) {
   });
 
   mm.add(MOBILE, () => {
-    fromReveal(track.children, { variant: "up", trigger: section, stagger: 0.06 });
+    gsap.fromTo(track.children, { y: 32, autoAlpha: 0 }, {
+      y: 0,
+      autoAlpha: 1,
+      stagger: 0.06,
+      ease: EASE.none,
+      scrollTrigger: { trigger: section, start: "top 88%", end: "top 42%", scrub: true },
+    });
   });
 }
 
@@ -256,10 +333,18 @@ function industriesMotion(root) {
     });
     observer.observe(section || marquee);
   }
+  if (section) {
+    gsap.fromTo(section, { backgroundColor: "#f6f6f6" }, {
+      backgroundColor: "#c9d8c5",
+      ease: EASE.none,
+      immediateRender: false,
+      scrollTrigger: { trigger: section, start: "bottom 85%", end: "bottom 15%", scrub: true },
+    });
+  }
   fromReveal(root.querySelectorAll("[data-industry]"), {
     variant: "up",
     trigger: root.querySelector("[data-industry-grid]") || section,
-    stagger: 0.06,
+    stagger: 0.04,
   });
   return () => {
     split?.revert();
@@ -271,11 +356,17 @@ function industriesMotion(root) {
 function teamMotion(root) {
   const section = root.querySelector("[data-home-team]");
   const split = scrollHeading(root.querySelector("[data-home-team-title]"), section, "right");
-  fromReveal(root.querySelectorAll("[data-home-member]"), {
-    variant: "up",
-    trigger: section,
-    stagger: 0.08,
-  });
+  const portraits = root.querySelectorAll("[data-home-portrait]");
+  if (section && portraits.length) {
+    gsap.fromTo(portraits, { scale: 1.2 }, {
+      scale: 1,
+      transformOrigin: "50% 30%",
+      ease: EASE.none,
+      stagger: 0.05,
+      immediateRender: false,
+      scrollTrigger: { trigger: section, start: "top 80%", end: "top 40%", scrub: true },
+    });
+  }
   return () => split?.revert();
 }
 
@@ -299,17 +390,27 @@ export function animateHome(root, mm) {
   });
 
   mm.add(DESKTOP, () => {
-    heroDepth(root, 10, -7, -6);
-    return studioPin(root);
+    const releaseHero = heroScene(root);
+    const releaseStudio = studioPin(root);
+    return () => {
+      releaseHero?.();
+      releaseStudio?.();
+    };
   });
 
   mm.add(MOBILE, () => {
-    heroDepth(root, 4, -3, 0);
-    fromReveal(root.querySelectorAll("[data-chapter]"), {
-      variant: "up",
-      trigger: root.querySelector("[data-studio-stage]"),
-      stagger: 0.06,
-    });
+    heroParallax(root);
+    const chapters = root.querySelectorAll("[data-chapter]");
+    const stage = root.querySelector("[data-studio-stage]");
+    if (chapters.length && stage) {
+      gsap.fromTo(chapters, { y: 28, autoAlpha: 0 }, {
+        y: 0,
+        autoAlpha: 1,
+        stagger: 0.05,
+        ease: EASE.none,
+        scrollTrigger: { trigger: stage, start: "top 86%", end: "bottom 70%", scrub: true },
+      });
+    }
   });
 
   mm.add(FINE, () => {
