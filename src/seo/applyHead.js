@@ -45,7 +45,7 @@ export function resolveSeo(pathname) {
     "/team": {
       title: "Team · Abhika Tech Solutions",
       description:
-        "Abhay Kumar Das, Akash Pal, and Vaibhav Pednekar — the team at Abhika Tech Solutions.",
+        "Abhay Kumar Das, Harshika Gawade, Akash Pal, Vaibhav Pednekar, and Rishabh Paswan — the team at Abhika Tech Solutions.",
     },
     "/testimonials": {
       title: "What Our Clients Say · Abhika Tech Solutions",
