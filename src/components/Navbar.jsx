@@ -177,6 +177,10 @@ export default function Navbar() {
     return undefined;
   }, [open]);
 
+  const navigatetohome = () => {
+    window.location.href = '#home';
+  };
+
   return (
     <header ref={header} className="site-header sticky top-0 z-50 border-b border-sage/30 bg-paper">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-12">
