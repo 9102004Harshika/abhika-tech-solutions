@@ -1,4 +1,4 @@
-import { EASE, gsap, DESKTOP, MOBILE, MOTION, pinVars } from "./gsap";
+import { EASE, gsap, DESKTOP, MOBILE, MOTION, headerStart, pinVars } from "./gsap";
 import { fromReveal } from "./reveal";
 
 export function animateServices(root, mm) {
@@ -25,7 +25,7 @@ export function animateServices(root, mm) {
       x: () => -distance(),
       ease: EASE.none,
       scrollTrigger: pinVars(pin, {
-        start: "top 5rem",
+        start: headerStart,
         end: () => `+=${Math.max(distance(), window.innerHeight * 0.8)}`,
         onUpdate: (self) => {
           setProgress?.(self.progress);
@@ -38,19 +38,35 @@ export function animateServices(root, mm) {
       }),
     });
 
-    cards.forEach((card, index) => {
-      if (index === 0) return;
+    cards.forEach((card) => {
+      const indexEl = card.querySelector("[data-rail-index]");
       const title = card.querySelector("[data-rail-title]");
+      if (indexEl) {
+        gsap.fromTo(indexEl, { yPercent: 18, scale: 0.9 }, {
+          yPercent: 0,
+          scale: 1,
+          transformOrigin: "0% 80%",
+          ease: EASE.none,
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: card,
+            containerAnimation: tween,
+            start: "left 96%",
+            end: "left 42%",
+            scrub: true,
+          },
+        });
+      }
       if (!title) return;
-      gsap.fromTo(title, { y: 18, opacity: 0 }, {
-        y: 0,
-        opacity: 1,
+      gsap.fromTo(title, { yPercent: 24 }, {
+        yPercent: 0,
         ease: EASE.none,
+        immediateRender: false,
         scrollTrigger: {
           trigger: card,
           containerAnimation: tween,
-          start: "left 88%",
-          end: "left 52%",
+          start: "left 92%",
+          end: "left 48%",
           scrub: true,
         },
       });

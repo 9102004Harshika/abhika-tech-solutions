@@ -458,6 +458,54 @@ body {
   .work-progress {
     display: block;
   }
+
+  [data-work-track].is-row,
+  [data-rail-track].is-rail,
+  [data-hero-visual] {
+    will-change: transform;
+  }
+}
+
+.hero-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-hero-media] {
+  transform-origin: 50% 40%;
+}
+
+[data-studio-layer] {
+  position: absolute;
+  inset: 0;
+}
+
+[data-studio-num] + [data-studio-num],
+[data-studio-layer] + [data-studio-layer] {
+  opacity: 0;
+}
+
+.studio-stage {
+  display: grid;
+}
+
+@media (min-width: 1024px) {
+  .studio-stage {
+    overflow: hidden;
+  }
+}
+
+.studio-tick {
+  transform-origin: left center;
+  transform: scaleX(0.35);
+}
+
+.studio-tick:first-child {
+  transform: scaleX(1);
 }
 
 .hero-field {
