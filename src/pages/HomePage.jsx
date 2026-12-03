@@ -9,6 +9,7 @@ function Panel({ tone = "teal" }) {
   const bg = tone === "ink" ? "bg-text" : tone === "sage" ? "bg-sage/25" : "bg-primary";
   return (
     <div data-frame className={`media-frame can-zoom relative aspect-[4/3] overflow-hidden rounded-[4px] border border-sage/30 ${bg}`} aria-hidden="true">
+      <div data-work-shift className="absolute inset-0">
       <div data-zoom className="absolute inset-0">
         <svg className="h-full w-full text-mist/40" viewBox="0 0 400 300" fill="none">
           <circle cx="210" cy="140" r="90" stroke="currentColor" strokeWidth="1.5" />
@@ -16,6 +17,7 @@ function Panel({ tone = "teal" }) {
           <path d="M40 40 H360 V260 H40 Z" stroke="currentColor" strokeWidth="1" />
           <path d="M40 150 H360 M200 40 V260" stroke="#c9d8c5" strokeDasharray="4 4" />
         </svg>
+      </div>
       </div>
       <span className="media-shade" />
     </div>
@@ -29,9 +31,11 @@ export default function HomePage() {
 
   return (
     <div ref={scope}>
-      <section data-hero className="bg-paper px-5 pt-12 pb-16 lg:px-12 lg:pt-16 lg:pb-24">
-        <div className="mx-auto grid max-w-7xl items-end gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="relative z-10 flex flex-col justify-end lg:col-span-7">
+      <section data-hero className="bg-paper">
+        <div data-hero-stage className="relative overflow-hidden px-5 pt-12 pb-16 lg:px-12 lg:pt-16 lg:pb-20">
+        <div data-hero-wash className="hero-wash" aria-hidden="true" />
+        <div className="relative z-[1] mx-auto grid max-w-7xl items-end gap-10 lg:grid-cols-12 lg:gap-8">
+          <div data-hero-lead className="relative z-10 flex flex-col justify-end lg:col-span-7">
             <p data-hero-kicker className="kicker">
               Kandivali West, Mumbai
             </p>
@@ -63,7 +67,9 @@ export default function HomePage() {
             data-hero-visual
             className="relative z-0 flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[4px] bg-primary p-6 text-paper sm:min-h-[460px] sm:p-12 lg:col-span-5 lg:min-h-[580px]"
           >
-            <HeroField />
+            <div data-hero-media className="absolute inset-0">
+              <HeroField />
+            </div>
             <div data-hero-glow className="hero-glow z-[2]" aria-hidden="true" />
             <span data-hero-float className="absolute bottom-16 left-10 z-10 h-3 w-3 rounded-full bg-mist" aria-hidden="true" />
             <svg
@@ -85,6 +91,7 @@ export default function HomePage() {
               Web platforms, mobile applications, and interface design.
             </p>
           </div>
+        </div>
         </div>
       </section>
 
@@ -108,11 +115,17 @@ export default function HomePage() {
                   data-cursor="Explore"
                   className="service-row group grid items-baseline gap-4 py-10 lg:grid-cols-12 lg:py-12 lg:pl-8"
                 >
-                  <span className="font-header text-2xl font-light text-primary lg:col-span-2">{service.index}</span>
-                  <h3 className="font-header text-2xl text-text transition-colors duration-300 group-hover:text-primary sm:text-3xl lg:col-span-4">
-                    {service.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-text/80 lg:col-span-5">{service.summary}</p>
+                  <div className="overflow-hidden lg:col-span-2">
+                    <span data-service-index className="block font-header text-2xl font-light text-primary">{service.index}</span>
+                  </div>
+                  <div className="overflow-hidden lg:col-span-4">
+                    <h3 data-service-title className="font-header text-2xl text-text transition-colors duration-300 group-hover:text-primary sm:text-3xl">
+                      {service.title}
+                    </h3>
+                  </div>
+                  <div className="overflow-hidden lg:col-span-5">
+                    <p data-service-summary className="text-sm leading-relaxed text-text/80">{service.summary}</p>
+                  </div>
                   <span className="link-arrow text-xs font-semibold tracking-[0.14em] text-primary uppercase lg:col-span-1 lg:justify-end">
                     Explore
                   </span>
@@ -131,7 +144,7 @@ export default function HomePage() {
               <h2 data-studio-title className="display mt-3 text-4xl md:text-5xl">
                 A technology partner.
               </h2>
-              <div data-studio-stage className="mt-8">
+              <div data-studio-stage className="studio-stage mt-8">
                 {principles.map((item, index) => (
                   <article key={item.title} data-chapter className="border-t border-sage/40 pt-6">
                     <p className="font-mono text-xs tracking-[0.16em] text-primary">{String(index + 1).padStart(2, "0")}</p>
@@ -142,7 +155,7 @@ export default function HomePage() {
               </div>
               <div className="mt-8 hidden gap-2 lg:flex" aria-hidden="true">
                 {principles.map((item) => (
-                  <span key={item.title} data-studio-tick className="h-px w-12 origin-left bg-sage" />
+                  <span key={item.title} data-studio-tick className="studio-tick h-px w-12 origin-left bg-primary" />
                 ))}
               </div>
               <Link data-studio-link data-cursor="Story" to="/about" className="link-arrow mt-6 inline-flex text-sm font-semibold text-primary hover:text-text">
@@ -150,11 +163,18 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="relative hidden lg:col-span-6 lg:block">
-              <p data-studio-num className="pointer-events-none absolute -top-12 right-0 font-header text-[8.5rem] leading-none text-primary/15 select-none" aria-hidden="true">
-                01
+              <p className="pointer-events-none absolute -top-12 right-0 h-[8.5rem] overflow-hidden" aria-hidden="true">
+                {principles.map((item, index) => (
+                  <span key={item.title} data-studio-num className="absolute right-0 font-header text-[8.5rem] leading-none text-primary/15 select-none">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                ))}
               </p>
               <div data-studio-frame className="relative mt-16 aspect-[4/5] overflow-hidden bg-primary">
-                <svg className="h-full w-full text-mist/50" viewBox="0 0 400 500" fill="none" aria-hidden="true">
+                <span data-studio-layer className="bg-primary" />
+                <span data-studio-layer className="bg-text" />
+                <span data-studio-layer className="bg-secondary" />
+                <svg className="relative z-[1] h-full w-full text-mist/70" viewBox="0 0 400 500" fill="none" aria-hidden="true">
                   <circle cx="248" cy="190" r="112" stroke="currentColor" />
                   <circle cx="248" cy="190" r="64" stroke="#97AE8E" />
                   <path d="M36 36 H364 V464 H36 Z" stroke="currentColor" />

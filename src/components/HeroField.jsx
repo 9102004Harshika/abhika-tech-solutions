@@ -83,8 +83,6 @@ export default function HeroField() {
 
     const mouse = { x: 0.72, y: 0.38 };
     const smooth = { x: 0.72, y: 0.38 };
-    let scrollY = window.scrollY;
-    let smoothScroll = 0;
     let raf = 0;
     let visible = true;
     let last = 0;
@@ -114,14 +112,13 @@ export default function HeroField() {
     };
 
     const draw = (now) => {
-      smooth.x += (mouse.x - smooth.x) * 0.12;
-      smooth.y += (mouse.y - smooth.y) * 0.12;
-      const target = Math.min(1, Math.max(0, scrollY / heroHeight));
-      smoothScroll += (target - smoothScroll) * 0.12;
+      smooth.x += (mouse.x - smooth.x) * 0.18;
+      smooth.y += (mouse.y - smooth.y) * 0.18;
+      const scrolled = Math.min(1, Math.max(0, window.scrollY / heroHeight));
       gl.uniform2f(uRes, viewWidth, viewHeight);
       gl.uniform2f(uMouse, smooth.x, smooth.y);
       gl.uniform1f(uTime, ((now - start) / 1000) * speed);
-      gl.uniform1f(uScroll, smoothScroll);
+      gl.uniform1f(uScroll, scrolled);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -146,9 +143,6 @@ export default function HeroField() {
       mouse.x = (event.clientX - rect.left) / rect.width;
       mouse.y = (event.clientY - rect.top) / rect.height;
     };
-    const onScroll = () => {
-      scrollY = window.scrollY;
-    };
     const onEnter = () => {
       rect = canvas.getBoundingClientRect();
     };
@@ -163,7 +157,6 @@ export default function HeroField() {
     resize();
     host?.addEventListener("pointermove", onMove);
     host?.addEventListener("pointerenter", onEnter);
-    window.addEventListener("scroll", onScroll, { passive: true });
     const onVisible = () => {
       if (!document.hidden) startLoop();
     };
@@ -176,7 +169,6 @@ export default function HeroField() {
       ro.disconnect();
       host?.removeEventListener("pointermove", onMove);
       host?.removeEventListener("pointerenter", onEnter);
-      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisible);
       const lose = gl.getExtension("WEBGL_lose_context");
       lose?.loseContext();

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { testimonials } from "../data/content";
-import { DESKTOP, EASE, gsap, MOBILE, MOTION, pinVars, settle } from "../motion/gsap";
+import { DESKTOP, EASE, gsap, MOBILE, MOTION, headerStart, pinVars, settle } from "../motion/gsap";
 import { playHeading } from "../motion/text";
 import { afterIntro } from "../motion/introState";
 import { useGsap } from "../motion/useGsap";
@@ -29,21 +29,29 @@ export default function TestimonialsPage() {
 
       gsap.set(stage, { display: "grid", gridTemplateColumns: "1fr" });
       gsap.set(panels, { gridArea: "1 / 1" });
-      gsap.set(panels.slice(1), { opacity: 0 });
+      gsap.set(panels.slice(1), { autoAlpha: 0 });
 
       const tl = gsap.timeline({
         defaults: { ease: EASE.none },
         scrollTrigger: pinVars(pin, {
-          start: "top 6rem",
-          end: "+=120%",
+          start: headerStart,
+          end: "+=130%",
         }),
       });
+
+      const mark = root.querySelector("[data-quote-mark]");
+      if (mark) tl.fromTo(mark, { scale: 1, yPercent: 0 }, { scale: 1.12, yPercent: -10, duration: panels.length - 1, immediateRender: false }, 0);
 
       panels.forEach((panel, index) => {
         if (index === 0) return;
         const position = index - 1;
-        tl.to(panels[index - 1], { opacity: 0, duration: 1 }, position);
-        tl.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 1 }, position);
+        tl.to(panels[index - 1], { autoAlpha: 0, yPercent: -8, duration: 0.5 }, position);
+        tl.fromTo(
+          panel,
+          { autoAlpha: 0, yPercent: 12 },
+          { autoAlpha: 1, yPercent: 0, duration: 0.5, immediateRender: false },
+          position
+        );
       });
 
       return () => {
@@ -70,7 +78,10 @@ export default function TestimonialsPage() {
 
   return (
     <article ref={scope} className="mx-auto max-w-4xl px-5 py-16 lg:px-0 lg:py-24">
-      <div data-quote-pin>
+      <div data-quote-pin className="relative">
+        <span data-quote-mark className="pointer-events-none absolute -top-8 right-0 hidden font-header text-[7rem] leading-none text-primary/15 select-none lg:block" aria-hidden="true">
+          “
+        </span>
         <p data-kicker className="kicker">
           Clients
         </p>

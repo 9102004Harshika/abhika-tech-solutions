@@ -27,19 +27,13 @@ export default function ServicePage() {
           onComplete: () => settle(visual),
         });
       });
-      if (zoom && visual) {
-        gsap.fromTo(zoom, { scale: 1.06 }, {
-          scale: 1,
-          ease: EASE.none,
-          scrollTrigger: { trigger: visual, start: "top bottom", end: "bottom top", scrub: SCRUB.parallax },
+      if (visual && (zoom || index)) {
+        const scene = gsap.timeline({
+          defaults: { ease: EASE.none },
+          scrollTrigger: { trigger: visual, start: "top bottom", end: "bottom top", scrub: true },
         });
-      }
-      if (index && visual) {
-        gsap.to(index, {
-          yPercent: -8,
-          ease: EASE.none,
-          scrollTrigger: { trigger: visual, start: "top bottom", end: "bottom top", scrub: SCRUB.parallax },
-        });
+        if (zoom) scene.fromTo(zoom, { scale: 1.08 }, { scale: 1, duration: 1, immediateRender: false }, 0);
+        if (index) scene.fromTo(index, { yPercent: 8 }, { yPercent: -12, duration: 1, immediateRender: false }, 0);
       }
       if (rule) {
         gsap.fromTo(rule, { scaleY: 0 }, {

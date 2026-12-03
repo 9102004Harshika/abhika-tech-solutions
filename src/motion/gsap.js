@@ -28,10 +28,10 @@ export const EASE = {
   none: "none",
 };
 
-// Seconds of catch-up. Enough to absorb wheel steps, short enough to stay attached.
+// Direct scroll linkage. A number here is seconds of catch-up, which reads as input lag.
 export const SCRUB = {
-  glide: 0.32,
-  parallax: 0.22,
+  glide: true,
+  parallax: true,
 };
 
 ScrollTrigger.config({
@@ -78,15 +78,19 @@ export function refreshScroll() {
   }, 160);
 }
 
+export function headerStart() {
+  const header = document.querySelector(".site-header");
+  return `top ${(header?.offsetHeight || 80)}px`;
+}
+
 export function pinVars(trigger, extra = {}) {
   return {
     trigger,
     pin: true,
     pinSpacing: true,
-    pinType: "transform",
     anticipatePin: 0,
     invalidateOnRefresh: true,
-    scrub: SCRUB.glide,
+    scrub: true,
     ...extra,
   };
 }
